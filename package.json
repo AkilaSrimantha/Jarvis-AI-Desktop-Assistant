@@ -1,0 +1,14 @@
+{
+  "name": "jarvis-desktop-assistant",
+  "version": "1.0.0",
+  "description": "Local Windows Desktop AI Assistant inspired by J.A.R.V.I.S. with Gemini API, Voice I/O, Sinhala/Singlish support, PC Control, and Iron Man HUD.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

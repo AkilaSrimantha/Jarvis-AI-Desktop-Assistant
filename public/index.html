@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Local Desktop Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Subtle cyber grid & scanline overlay -->
+  <div class="hud-bg-grid" aria-hidden="true"></div>
+  <div class="hud-vignette" aria-hidden="true"></div>
+  <div class="hud-scanline" aria-hidden="true"></div>
+
+  <!-- Brief holographic boot overlay -->
+  <div id="bootOverlay" class="boot-overlay" title="Click to skip">
+    <div class="boot-ring"></div>
+    <div class="boot-title" id="bootTitle">J.A.R.V.I.S.</div>
+    <div class="boot-sub" id="bootSub">INITIALIZING CORE SYSTEMS...</div>
+    <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+  </div>
+
+  <!-- Reminder / Alert toast container -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <div class="hud-shell">
+    <!-- TOP BAR -->
+    <header class="hud-topbar">
+      <div class="brand-group">
+        <span class="status-dot" id="coreStatusDot"></span>
+        <div>
+          <h1 class="brand-title" id="hudBrandTitle">J.A.R.V.I.S.</h1>
+          <div class="brand-sub" id="hudModeLabel">CHECKING CORE...</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="clock-date" id="hudDate">-- --- ----</div>
+        <div class="clock-time" id="hudClock">00:00:00</div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="liveToggleBtn" class="hud-chip" title="Toggle continuous hands-free conversation (LIVE mode)">
+          <span class="chip-dot"></span>
+          <span>LIVE: OFF</span>
+        </button>
+        <button id="wakeToggleBtn" class="hud-chip" title="Toggle hands-free wake word ('Jarvis')">
+          <span class="chip-dot"></span>
+          <span>WAKE: OFF</span>
+        </button>
+        <button id="fxCycleBtn" class="hud-chip active" title="Cycle robotic voice effect (JARVIS / ROBOT / CLEAN)">
+          <span class="chip-dot"></span>
+          <span>FX: JARVIS</span>
+        </button>
+        <button id="ttsToggleBtn" class="hud-chip active" title="Toggle voice responses (Text-to-Speech)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>VOICE</span>
+        </button>
+        <button id="clearChatBtn" class="hud-icon-btn" title="Clear chat history">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+        <button id="settingsBtn" class="hud-icon-btn" title="Settings & Gemini API Key">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN HUD -->
+    <main class="hud-main">
+      <!-- LEFT PANEL: TELEMETRY + QUICK LAUNCH -->
+      <aside class="hud-panel left-panel">
+        <div class="panel-header">
+          <span class="panel-tag">SYS // TELEMETRY</span>
+          <span class="panel-meta" id="sysHostname">LOCALHOST</span>
+        </div>
+
+        <div class="gauge-list">
+          <div class="gauge-item">
+            <div class="gauge-row">
+              <span>CPU CORE</span>
+              <span class="gauge-val" id="cpuVal">0%</span>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="cpuBar"></div></div>
+            <div class="gauge-sub" id="cpuSub">--</div>
+          </div>
+
+          <div class="gauge-item">
+            <div class="gauge-row">
+              <span>MEMORY</span>
+              <span class="gauge-val" id="ramVal">0%</span>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="ramBar"></div></div>
+            <div class="gauge-sub" id="ramSub">-- / -- GB</div>
+          </div>
+
+          <div class="gauge-item">
+            <div class="gauge-row">
+              <span>STORAGE</span>
+              <span class="gauge-val" id="diskVal">--%</span>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="diskBar"></div></div>
+            <div class="gauge-sub" id="diskSub">-- free</div>
+          </div>
+
+          <div class="gauge-item" id="batteryGauge" style="display:none;">
+            <div class="gauge-row">
+              <span>POWER CELL</span>
+              <span class="gauge-val" id="batVal">--%</span>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="batBar"></div></div>
+            <div class="gauge-sub" id="batSub">--</div>
+          </div>
+        </div>
+
+        <div class="weather-card" id="weatherCard">
+          <div class="weather-row">
+            <div>
+              <div class="weather-city" id="weatherCity">COLOMBO</div>
+              <div class="weather-cond" id="weatherCond">Loading weather...</div>
+            </div>
+            <div class="weather-temp" id="weatherTemp">--°</div>
+          </div>
+          <div class="weather-meta" id="weatherMeta">Click to refresh</div>
+        </div>
+
+        <div class="panel-header sub-header">
+          <span class="panel-tag">QUICK // LAUNCH</span>
+          <span class="panel-meta" id="sysUptime">UP --</span>
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"chrome"}'>Chrome</button>
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"explorer"}'>Explorer</button>
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"vscode"}'>VS Code</button>
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"calculator"}'>Calculator</button>
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"notepad"}'>Notepad</button>
+          <button class="quick-btn" data-tool="open_app" data-args='{"app_name":"terminal"}'>Terminal</button>
+          <button class="quick-btn" data-tool="open_website" data-args='{"target":"youtube"}'>YouTube</button>
+          <button class="quick-btn" data-tool="control_media" data-args='{"action":"mute"}'>Mute</button>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: ARC REACTOR + CONSOLE -->
+      <section class="hud-center">
+        <div class="reactor-stage">
+          <button id="reactorBtn" class="reactor-btn" title="Click to talk to Jarvis (Voice Input)">
+            <canvas id="reactorCanvas" width="320" height="320"></canvas>
+            <div class="reactor-center-label">
+              <span class="reactor-state" id="reactorState">STANDBY</span>
+              <span class="reactor-hint" id="reactorHint">CLICK TO SPEAK</span>
+            </div>
+          </button>
+          <div id="liveTranscript" class="live-transcript"></div>
+        </div>
+
+        <div id="pendingBanner" class="pending-banner hidden"></div>
+
+        <div class="chat-panel">
+          <div id="chatLog" class="chat-log"></div>
+
+          <form id="chatForm" class="command-bar" autocomplete="off">
+            <button type="button" id="langToggleBtn" class="lang-btn" title="Switch voice input language (English / Sinhala)">
+              EN
+            </button>
+            <button type="button" id="micBtn" class="mic-btn" title="Start / stop voice input">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <line x1="8" y1="22" x2="16" y2="22" />
+              </svg>
+            </button>
+            <input
+              id="chatInput"
+              type="text"
+              placeholder='Ask Jarvis anything... (e.g. "Chrome open karanna", "Colombo weather?", "System status")'
+            />
+            <button type="button" id="stopSpeakBtn" class="stop-btn hidden" title="Stop speaking">
+              ■
+            </button>
+            <button type="submit" id="sendBtn" class="send-btn" title="Send command">
+              <span>SEND</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: NOTES / REMINDERS / ACTION LOG -->
+      <aside class="hud-panel right-panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="notes">NOTES <span id="notesCount">0</span></button>
+          <button class="tab-btn" data-tab="reminders">ALERTS <span id="remindersCount">0</span></button>
+          <button class="tab-btn" data-tab="logs">LOG</button>
+        </div>
+
+        <!-- NOTES TAB -->
+        <div id="tab-notes" class="tab-pane active">
+          <form id="noteForm" class="inline-form">
+            <input id="noteInput" type="text" placeholder="Add a quick note..." />
+            <button type="submit">+</button>
+          </form>
+          <div id="notesList" class="item-list"></div>
+        </div>
+
+        <!-- REMINDERS TAB -->
+        <div id="tab-reminders" class="tab-pane">
+          <form id="reminderForm" class="inline-form reminder-form">
+            <input id="reminderInput" type="text" placeholder="Reminder text..." />
+            <div class="reminder-controls">
+              <select id="reminderMins" title="Time from now">
+                <option value="">No timer</option>
+                <option value="1">1 min</option>
+                <option value="5">5 min</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+                <option value="60">1 hour</option>
+              </select>
+              <button type="submit">SET</button>
+            </div>
+          </form>
+          <div id="remindersList" class="item-list"></div>
+        </div>
+
+        <!-- ACTION LOG TAB -->
+        <div id="tab-logs" class="tab-pane">
+          <div id="actionLogList" class="item-list log-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">SYSTEM CONFIGURATION</div>
+          <div class="modal-sub">Connect your Gemini API key & tune voice preferences</div>
+        </div>
+        <button id="closeSettingsBtn" class="hud-icon-btn">✕</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="field">
+          <label for="cfgApiKey">
+            Gemini API Key
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get free key ↗</a>
+          </label>
+          <div class="field-row">
+            <input id="cfgApiKey" type="password" placeholder="AIza... (leave blank to keep current)" autocomplete="off" />
+            <button type="button" id="clearKeyBtn" class="secondary-btn">Clear</button>
+          </div>
+          <div class="field-hint" id="apiKeyStatusHint">No key saved — running in offline command mode.</div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="cfgModel">Gemini Model</label>
+            <div class="field-row">
+              <input id="cfgModel" list="modelSuggestions" type="text" value="gemini-3.8-flash" />
+              <datalist id="modelSuggestions">
+                <option value="gemini-3.8-flash"></option>
+                <option value="gemini-3.5-flash-lite"></option>
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-pro"></option>
+              </datalist>
+              <button type="button" id="loadModelsBtn" class="secondary-btn" title="Check API key & load available models">Check</button>
+            </div>
+            <div class="field-hint" id="modelStatusHint">Recommended: gemini-3.8-flash</div>
+          </div>
+
+          <div class="field">
+            <label for="cfgCity">Default Weather City</label>
+            <input id="cfgCity" type="text" value="Colombo" placeholder="Colombo" />
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="cfgAssistantName">Assistant Name</label>
+            <input id="cfgAssistantName" type="text" value="JARVIS" />
+          </div>
+          <div class="field">
+            <label for="cfgUserName">Address Me As</label>
+            <input id="cfgUserName" type="text" value="Sir" />
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="cfgLanguageMode">Reply Language Style</label>
+            <select id="cfgLanguageMode">
+              <option value="auto">Auto (Mirror my language)</option>
+              <option value="singlish">Singlish (Sinhala in English letters)</option>
+              <option value="english">English</option>
+              <option value="sinhala">Sinhala (සිංහල)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgVoiceProfile">Robot Voice FX</label>
+            <div class="field-row">
+              <select id="cfgVoiceProfile">
+                <option value="jarvis">JARVIS (Cinematic AI)</option>
+                <option value="robot">ROBOT (Heavy Cyber)</option>
+                <option value="clean">CLEAN (Natural)</option>
+              </select>
+              <button type="button" id="testVoiceBtn" class="secondary-btn" title="Preview robot voice">TEST</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="cfgTtsEngine">Voice Engine</label>
+            <select id="cfgTtsEngine">
+              <option value="auto">Auto (Gemini AI + Windows)</option>
+              <option value="windows">Windows Local (Fast / Offline)</option>
+              <option value="browser">Browser Default (No FX)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgGeminiVoice">Gemini AI Voice</label>
+            <select id="cfgGeminiVoice">
+              <option value="Charon">Charon (Deep Calm Male — Jarvis)</option>
+              <option value="Orus">Orus (Firm Male)</option>
+              <option value="Fenrir">Fenrir (Strong Male)</option>
+              <option value="Puck">Puck (Crisp Male)</option>
+              <option value="Kore">Kore (Clear Female)</option>
+              <option value="Aoede">Aoede (Warm Female)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="cfgMicMode">Voice Input Mode</label>
+            <select id="cfgMicMode">
+              <option value="gemini">Gemini Audio (Best · Fixes audio-capture)</option>
+              <option value="browser">Browser SpeechRecognition</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgMicDevice">Microphone Device</label>
+            <div class="field-row">
+              <select id="cfgMicDevice">
+                <option value="">Default Microphone</option>
+              </select>
+              <button type="button" id="checkMicBtn" class="secondary-btn" title="Test microphone & list devices">TEST</button>
+            </div>
+            <div class="field-hint" id="micStatusHint">Click TEST to verify your microphone.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgVoiceSelect">Fallback Browser Voice (when using Browser engine)</label>
+          <select id="cfgVoiceSelect">
+            <option value="">Default System Voice</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-item">
+            <input id="cfgAutoSpeak" type="checkbox" checked />
+            <span>Auto-speak replies (TTS)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="cfgSoundEffects" type="checkbox" checked />
+            <span>HUD sound effects</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelSettingsBtn" class="secondary-btn">Cancel</button>
+          <button type="submit" class="primary-btn">SAVE & APPLY</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
