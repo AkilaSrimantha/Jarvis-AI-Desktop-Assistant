@@ -453,7 +453,7 @@
           const wx = await runCloudTool('get_weather', { city });
           reply = wx.ok ? `${wx.location}: ${wx.condition}, ${wx.temperatureC}°C.` : wx.error;
         } else {
-          reply = `Mama dan Web Cloud Demo mode eke inne! Full Gemini AI chat + Voice ganna Settings (⚙) eken oyage free Gemini API key eka danna (eka save wenne oyage browser eke localStorage eke witharai). Windows PC apps/files control karanna repo eka download karala start-jarvis.bat run karanna!`;
+          reply = `I am currently running in Web Cloud Demo mode. To enable full Gemini AI chat and voice features, open Settings (⚙) and enter your free Gemini API key (it is stored locally in your browser's localStorage only). For full Windows PC app and file control, download the repository and run start-jarvis.bat locally.`;
         }
       } else {
         try {
