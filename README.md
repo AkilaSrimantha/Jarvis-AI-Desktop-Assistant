@@ -16,7 +16,12 @@ Oyata Iron Man ge **J.A.R.V.I.S.** wage Windows PC assistant kenek! Zero extra `
   - Media/volume controls (`mute`, `volume up/down`, `play/pause`)
 - **Persistent Notes & Reminders:** HUD right panel eke notes & timer reminders save wenawa (`data/notes.json`, `data/reminders.json`). Reminder welawa awama toast alert + voice notification!
 
-## Quick Start
+## Live Web HUD (GitHub Pages)
+- **Live URL:** `https://akilasrimantha.github.io/Jarvis-AI-Desktop-Assistant/` *(enable **Settings → Pages → Source: GitHub Actions** once in your repo!)*
+- Works in **Web Cloud Mode** directly in the browser: Gemini AI chat, Voice Input, **LIVE** continuous conversation, Robotic Voice FX, Weather, Notes, Reminders, and opening websites (each user enters their own Gemini API key in Settings — saved only in their browser `localStorage`).
+- **Full Windows PC Control** (opening desktop apps, files, PowerShell, media/volume, real CPU/RAM/disk telemetry) runs when launched locally via `start-jarvis.bat`.
+
+## Quick Start (Local Desktop Mode)
 1. **`start-jarvis.bat`** double-click karanna (standalone Desktop App window ekakin Edge/Chrome `--app` mode eke open wenawa!).
    - *Ho terminal eken run karanna:* `npm start` -> open `http://127.0.0.1:3742`
 2. Full AI mode active karanna:

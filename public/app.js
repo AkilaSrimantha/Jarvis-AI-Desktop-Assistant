@@ -1213,9 +1213,12 @@
     $('bootTitle').textContent = config.assistantName || 'JARVIS';
     const online = config.hasApiKey;
     $('coreStatusDot').classList.toggle('online', online);
+    const modeTag = window.__JARVIS_CLOUD_MODE__ ? 'WEB CLOUD' : 'GEMINI ONLINE';
     $('hudModeLabel').textContent = online
-      ? `GEMINI ONLINE · ${(config.model || '').toUpperCase()}`
-      : 'OFFLINE COMMAND MODE · ADD KEY IN ⚙';
+      ? `${modeTag} · ${(config.model || '').toUpperCase()}`
+      : window.__JARVIS_CLOUD_MODE__
+        ? 'WEB CLOUD DEMO · ADD KEY IN ⚙'
+        : 'OFFLINE COMMAND MODE · ADD KEY IN ⚙';
     $('langToggleBtn').textContent = config.voiceLang?.startsWith('si') ? 'සිං' : 'EN';
     $('ttsToggleBtn').classList.toggle('active', Boolean(config.autoSpeak));
     const prof = (config.voiceProfile || 'jarvis').toUpperCase();
